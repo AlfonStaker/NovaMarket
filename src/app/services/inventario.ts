@@ -25,7 +25,7 @@ export interface SolicitudMovimiento {
 })
 export class InventarioService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/inventario`;
 
   constructor(private http: HttpClient) {}
 
