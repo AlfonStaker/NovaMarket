@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { API_BASE } from './api';
+import { API_BASE } from './auth';
 
 export { API_BASE };
 
@@ -35,7 +36,7 @@ export interface RegistroRespuesta {
 })
 export class AuthService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/auth`;
   private readonly CLAVE = 'novamarket_sesion';
 
   private sesionActual: Sesion | null = this.leerSesion();
