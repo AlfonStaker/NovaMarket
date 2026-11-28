@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://TU-BACKEND.onrender.com/api'
+  apiUrl: 'https://novamarket-a5cp.onrender.com/api'
 };
