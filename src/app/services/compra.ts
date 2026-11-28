@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { API_BASE } from './auth';
 import { API_BASE } from './api';
 
 export type EstadoCompra = 'PENDIENTE' | 'PAGADA';
