@@ -15,7 +15,7 @@ export interface Producto {
 })
 export class ProductoService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/productos`;
 
   constructor(private http: HttpClient) {}
 
