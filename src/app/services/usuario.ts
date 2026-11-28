@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE, Rol } from './api';
-import { API_BASE } from './auth';
 
 export interface Usuario {
   id: number;
