@@ -16,7 +16,7 @@ export interface Proveedor {
 })
 export class ProveedorService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/proveedores`;
 
   constructor(private http: HttpClient) {}
 
