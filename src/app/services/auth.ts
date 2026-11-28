@@ -3,7 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
 import { API_BASE } from './api';
-import { API_BASE } from './auth';
 
 export { API_BASE };
 
