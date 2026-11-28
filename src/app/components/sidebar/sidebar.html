@@ -1,0 +1,31 @@
+<aside class="sidebar">
+
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="32" cy="32" r="32" fill="#ffffff"/>
+      <path d="M18 24 L22 16 H42 L46 24" stroke="#1a1f2e" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+      <rect x="17" y="24" width="30" height="22" rx="2" fill="#1a1f2e"/>
+      <line x1="17" y1="30" x2="47" y2="30" stroke="#ffffff" stroke-width="1.5"/>
+      <rect x="22" y="34" width="4" height="8" fill="#ffffff"/>
+      <rect x="30" y="30" width="4" height="12" fill="#ffffff"/>
+      <rect x="38" y="26" width="4" height="16" fill="#ffffff"/>
+    </svg>
+    <h2>NovaMarket S.A.C.</h2>
+  </div>
+
+  <nav class="menu">
+    <a routerLink="/dashboard" [class.active]="activa === 'dashboard'">Dashboard</a>
+    <a routerLink="/productos" [class.active]="activa === 'productos'">Productos</a>
+    <a routerLink="/categorias" [class.active]="activa === 'categorias'">Categorías</a>
+    @if (auth.esAdmin()) { <a routerLink="/proveedores" [class.active]="activa === 'proveedores'">Proveedores</a> }
+    <a routerLink="/inventario" [class.active]="activa === 'inventario'">Inventario</a>
+    <a routerLink="/ventas" [class.active]="activa === 'ventas'">Ventas</a>
+    @if (auth.esAdmin()) { <a routerLink="/compras" [class.active]="activa === 'compras'">Compras y pagos</a> }
+    @if (auth.esAdmin()) { <a routerLink="/usuarios" [class.active]="activa === 'usuarios'">Usuarios</a> }
+  </nav>
+
+  <button class="logout-button" type="button" (click)="onCerrarSesion()">
+    Cerrar sesión
+  </button>
+
+</aside>

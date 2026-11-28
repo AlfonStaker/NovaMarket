@@ -1,0 +1,72 @@
+<div class="dashboard-container">
+
+  <app-sidebar activa="ventas" (cerrarSesion)="cerrarSesion()" />
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Ventas</h1>
+        <p>Registro de ventas realizadas</p>
+      </div>
+      <div class="user-info"><span>{{ auth.etiquetaUsuario() }}</span></div>
+    </header>
+
+    <app-alerta-error [mensaje]="errorMensaje" (cerrar)="cerrarError()" />
+
+    <section class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <h2>Lista de ventas</h2>
+          <p>Ventas registradas en el sistema</p>
+        </div>
+        <button class="add-button" type="button" (click)="abrirModal()">+ Registrar venta</button>
+      </div>
+
+      <div class="activity-table">
+        <div class="table-header" [class.con-acciones]="auth.esAdmin()">
+          <span>ID</span>
+          <span>Producto</span>
+          <span>Cantidad</span>
+          <span>Total</span>
+          <span>Cliente</span>
+          <span>Fecha</span>
+          @if (auth.esAdmin()) {
+            <span>Acciones</span>
+          }
+        </div>
+
+        @for (venta of ventas; track venta.id) {
+          <div class="table-row" [class.con-acciones]="auth.esAdmin()">
+            <span>{{ venta.id }}</span>
+            <span>{{ venta.productoNombre }}</span>
+            <span>{{ venta.cantidad }}</span>
+            <span>S/ {{ venta.total.toFixed(2) }}</span>
+            <span>{{ venta.cliente }}</span>
+            <span>{{ venta.fecha }}</span>
+            @if (auth.esAdmin()) {
+              <span class="acciones">
+                <button class="btn-editar" type="button" (click)="abrirModalEditar(venta)">Editar</button>
+                <button class="btn-eliminar" type="button" (click)="eliminarVenta(venta)">Eliminar</button>
+              </span>
+            }
+          </div>
+        } @empty {
+          <div class="sin-resultados">No hay ventas registradas</div>
+        }
+      </div>
+    </section>
+  </main>
+
+  @if (mostrarModal) {
+    <app-venta-form
+      [datos]="datosVenta"
+      [modoEdicion]="modoEdicion"
+      [idEdicion]="idEdicion"
+      [productos]="productos"
+      [guardando]="guardando"
+      [errorServidor]="errorModal"
+      (guardado)="onVentaGuardada($event)"
+      (cancelado)="cerrarModal()" />
+  }
+
+</div>

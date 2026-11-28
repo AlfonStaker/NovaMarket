@@ -1,0 +1,70 @@
+<app-modal-form
+  [titulo]="modoEdicion ? 'Editar venta #' + idEdicion : 'Registrar venta'"
+  [textoGuardar]="guardando ? 'Guardando...' : 'Guardar'"
+  [deshabilitado]="guardando"
+  (guardar)="onGuardar()"
+  (cancelar)="cancelado.emit()">
+
+  <form [formGroup]="form" (ngSubmit)="onGuardar()" novalidate>
+
+    <div class="form-group">
+      <label for="productoVenta">Producto</label>
+      <select
+        id="productoVenta"
+        formControlName="productoId"
+        [class.input-invalido]="esInvalido('productoId')">
+        <option [ngValue]="0">Selecciona un producto</option>
+        @for (producto of productos; track producto.id) {
+          <option [ngValue]="producto.id">{{ producto.nombre }} (stock: {{ producto.stock }})</option>
+        }
+      </select>
+      @if (esInvalido('productoId')) {
+        <small class="error-campo">{{ mensaje('productoId') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="cantidadVenta">Cantidad</label>
+      <input
+        id="cantidadVenta"
+        type="number"
+        min="1"
+        step="1"
+        formControlName="cantidad"
+        [class.input-invalido]="esInvalido('cantidad') || errorStock">
+      @if (esInvalido('cantidad')) {
+        <small class="error-campo">{{ mensaje('cantidad') }}</small>
+      } @else if (errorStock) {
+        <small class="error-campo">{{ errorStock }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="clienteVenta">Cliente</label>
+      <input
+        id="clienteVenta"
+        type="text"
+        formControlName="cliente"
+        maxlength="100"
+        [class.input-invalido]="esInvalido('cliente')"
+        placeholder="Ej. Maria Torres">
+      @if (esInvalido('cliente')) {
+        <small class="error-campo">{{ mensaje('cliente') }}</small>
+      }
+    </div>
+
+    @if (modoEdicion) {
+      <p class="hint">
+        El stock se ajusta solo con la diferencia. Si cambias de producto,
+        se devuelve el stock al anterior y se descuenta del nuevo
+        (con el precio actual del nuevo producto).
+      </p>
+    }
+
+    @if (errorServidor) {
+      <p class="error-servidor" role="alert">{{ errorServidor }}</p>
+    }
+
+  </form>
+
+</app-modal-form>

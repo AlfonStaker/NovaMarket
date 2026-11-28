@@ -1,0 +1,122 @@
+<div class="dashboard-container">
+
+  <aside class="sidebar">
+
+    <div class="logo">
+      <svg class="logo-icon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="32" cy="32" r="32" fill="#ffffff"/>
+        <path d="M18 24 L22 16 H42 L46 24" stroke="#1a1f2e" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+        <rect x="17" y="24" width="30" height="22" rx="2" fill="#1a1f2e"/>
+        <line x1="17" y1="30" x2="47" y2="30" stroke="#ffffff" stroke-width="1.5"/>
+        <rect x="22" y="34" width="4" height="8" fill="#ffffff"/>
+        <rect x="30" y="30" width="4" height="12" fill="#ffffff"/>
+        <rect x="38" y="26" width="4" height="16" fill="#ffffff"/>
+      </svg>
+      <h2>NovaMarket S.A.C.</h2>
+    </div>
+
+    <nav class="menu">
+
+      <a routerLink="/dashboard" class="active">Dashboard</a>
+
+      <a routerLink="/productos">Productos</a>
+
+      <a routerLink="/categorias">Categorías</a>
+
+      @if (auth.esAdmin()) { <a routerLink="/proveedores">Proveedores</a> }
+
+      <a routerLink="/inventario">Inventario</a>
+
+      <a routerLink="/ventas">Ventas</a>
+
+      @if (auth.esAdmin()) { <a routerLink="/compras">Compras y pagos</a> }
+
+      @if (auth.esAdmin()) { <a routerLink="/usuarios">Usuarios</a> }
+
+    </nav>
+
+    <button class="logout-button" type="button" (click)="cerrarSesion()">
+      Cerrar sesión
+    </button>
+
+  </aside>
+
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h1>Dashboard</h1>
+        <p>Resumen general del sistema</p>
+      </div>
+
+      <div class="user-info">
+        <span>{{ auth.etiquetaUsuario() }}</span>
+      </div>
+    </header>
+
+
+    <section class="stats">
+
+      <div class="stat-card">
+        <h3>Productos</h3>
+        <p class="stat-number">{{ datos.productos }}</p>
+        <span>Productos registrados</span>
+      </div>
+
+      <div class="stat-card">
+        <h3>Stock bajo</h3>
+        <p class="stat-number">{{ datos.stockBajo }}</p>
+        <span>Productos por revisar</span>
+      </div>
+
+      <div class="stat-card">
+        <h3>Ventas hoy</h3>
+        <p class="stat-number">{{ datos.ventasHoy }}</p>
+        <span>Ventas realizadas</span>
+      </div>
+
+      <div class="stat-card">
+        <h3>Ventas del mes</h3>
+        <p class="stat-number">{{ datos.ventasMes }}</p>
+        <span>Ventas registradas</span>
+      </div>
+
+    </section>
+
+
+    <section class="dashboard-section">
+
+      <div class="section-header">
+        <h2>Actividad reciente</h2>
+      </div>
+
+      <div class="activity-table">
+
+        <div class="table-header">
+          <span>Producto</span>
+          <span>Acción</span>
+          <span>Fecha</span>
+        </div>
+
+        @for (venta of ventasRecientes; track venta.id) {
+
+          <div class="table-row">
+            <span>{{ venta.productoNombre }}</span>
+            <span>Venta a {{ venta.cliente }}</span>
+            <span>{{ venta.fecha }}</span>
+          </div>
+
+        } @empty {
+
+          <div class="sin-resultados">Todavía no hay actividad registrada</div>
+
+        }
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

@@ -1,0 +1,377 @@
+<div class="dashboard-container">
+
+  <app-sidebar activa="compras" (cerrarSesion)="cerrarSesion()" />
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <h1>Compras y pagos</h1>
+        <p>Compras a proveedores y control de pagos</p>
+      </div>
+      <div class="user-info"><span>{{ auth.etiquetaUsuario() }}</span></div>
+    </header>
+
+    <!-- Resumen -->
+    <section class="tarjetas">
+      <div class="tarjeta">
+        <span class="tarjeta-titulo">Total comprado</span>
+        <strong>S/ {{ totalComprado().toFixed(2) }}</strong>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-titulo">Total pagado</span>
+        <strong class="texto-verde">S/ {{ totalPagado().toFixed(2) }}</strong>
+      </div>
+      <div class="tarjeta">
+        <span class="tarjeta-titulo">Por pagar</span>
+        <strong [class.texto-rojo]="totalPorPagar() > 0">S/ {{ totalPorPagar().toFixed(2) }}</strong>
+      </div>
+    </section>
+
+    <section class="dashboard-section">
+
+      <div class="pestanas">
+        <button
+          type="button"
+          class="pestana"
+          [class.activa]="pestana === 'compras'"
+          (click)="pestana = 'compras'">
+          Compras ({{ compras.length }})
+        </button>
+        <button
+          type="button"
+          class="pestana"
+          [class.activa]="pestana === 'pagos'"
+          (click)="pestana = 'pagos'">
+          Pagos ({{ pagos.length }})
+        </button>
+      </div>
+
+      <!-- ============ PESTAÑA COMPRAS ============ -->
+      @if (pestana === 'compras') {
+
+        <div class="section-header">
+          <div>
+            <h2>Lista de compras</h2>
+            <p>Cada compra suma stock al inventario</p>
+          </div>
+          <button class="add-button" type="button" (click)="abrirModalNuevaCompra()">+ Registrar compra</button>
+        </div>
+
+        <div class="filtros">
+          <input
+            class="buscador"
+            type="text"
+            [(ngModel)]="filtroCompras"
+            placeholder="Buscar por proveedor, producto o comprobante...">
+
+          <select class="filtro-estado" [(ngModel)]="estadoFiltro">
+            <option value="">Todos los estados</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="PAGADA">Pagadas</option>
+          </select>
+        </div>
+
+        <div class="tabla-scroll">
+          <div class="activity-table">
+            <div class="table-header fila-compras">
+              <span>Fecha</span>
+              <span>Comprobante</span>
+              <span>Proveedor</span>
+              <span>Producto</span>
+              <span>Cant.</span>
+              <span>Total</span>
+              <span>Pagado</span>
+              <span>Saldo</span>
+              <span>Estado</span>
+              <span>Acciones</span>
+            </div>
+
+            @for (compra of comprasFiltradas(); track compra.id) {
+              <div class="table-row fila-compras">
+                <span>{{ compra.fecha }}</span>
+                <span [title]="compra.observacion ?? ''">{{ compra.comprobante || '—' }}</span>
+                <span>{{ compra.proveedorNombre }}</span>
+                <span>{{ compra.productoNombre }}</span>
+                <span>{{ compra.cantidad }}</span>
+                <span>S/ {{ compra.total.toFixed(2) }}</span>
+                <span>S/ {{ compra.pagado.toFixed(2) }}</span>
+                <span [class.texto-rojo]="compra.saldo > 0">S/ {{ compra.saldo.toFixed(2) }}</span>
+                <span>
+                  <b
+                    class="estado-badge"
+                    [class.estado-pendiente]="compra.estado === 'PENDIENTE'"
+                    [class.estado-pagada]="compra.estado === 'PAGADA'">
+                    {{ etiquetaEstado(compra.estado) }}
+                  </b>
+                </span>
+                <span class="acciones">
+                  <button
+                    class="btn-pagar"
+                    type="button"
+                    [disabled]="compra.saldo <= 0"
+                    (click)="abrirModalNuevoPago(compra)">Pagar</button>
+                  <button class="btn-editar" type="button" (click)="abrirModalEditarCompra(compra)">Editar</button>
+                  <button class="btn-eliminar" type="button" (click)="eliminarCompra(compra)">Eliminar</button>
+                </span>
+              </div>
+            } @empty {
+              <div class="sin-resultados">No se encontraron compras</div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ============ PESTAÑA PAGOS ============ -->
+      @if (pestana === 'pagos') {
+
+        <div class="section-header">
+          <div>
+            <h2>Historial de pagos</h2>
+            <p>Pagos realizados a proveedores</p>
+          </div>
+          <button class="add-button" type="button" (click)="abrirModalNuevoPago()">+ Registrar pago</button>
+        </div>
+
+        <div class="filtros">
+          <input
+            class="buscador"
+            type="text"
+            [(ngModel)]="filtroPagos"
+            placeholder="Buscar por proveedor, producto, método o referencia...">
+        </div>
+
+        <div class="tabla-scroll">
+          <div class="activity-table">
+            <div class="table-header fila-pagos">
+              <span>Fecha</span>
+              <span>Proveedor</span>
+              <span>Producto</span>
+              <span>Compra</span>
+              <span>Monto</span>
+              <span>Método</span>
+              <span>Referencia</span>
+              <span>Acciones</span>
+            </div>
+
+            @for (pago of pagosFiltrados(); track pago.id) {
+              <div class="table-row fila-pagos">
+                <span>{{ pago.fecha }}</span>
+                <span>{{ pago.proveedorNombre }}</span>
+                <span>{{ pago.productoNombre }}</span>
+                <span>#{{ pago.compraId }}{{ pago.comprobante ? ' · ' + pago.comprobante : '' }}</span>
+                <span class="texto-verde">S/ {{ pago.monto.toFixed(2) }}</span>
+                <span>{{ etiquetaMetodo(pago.metodo) }}</span>
+                <span>{{ pago.referencia || '—' }}</span>
+                <span class="acciones">
+                  <button class="btn-editar" type="button" (click)="abrirModalEditarPago(pago)">Editar</button>
+                  <button class="btn-eliminar" type="button" (click)="eliminarPago(pago)">Eliminar</button>
+                </span>
+              </div>
+            } @empty {
+              <div class="sin-resultados">No se encontraron pagos</div>
+            }
+          </div>
+        </div>
+      }
+
+    </section>
+  </main>
+
+  <!-- ============ MODAL COMPRA ============ -->
+  @if (mostrarModalCompra) {
+
+    <div class="modal-overlay" (click)="cerrarModalCompra()">
+
+      <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <h3>{{ modoEdicionCompra ? 'Editar compra #' + formCompra.id : 'Registrar compra' }}</h3>
+
+        <div class="form-group">
+          <label for="proveedorCompra">Proveedor</label>
+          <select id="proveedorCompra" [(ngModel)]="formCompra.proveedorId">
+            <option [ngValue]="0">Selecciona un proveedor</option>
+            @for (proveedor of proveedores; track proveedor.id) {
+              <option [ngValue]="proveedor.id">{{ proveedor.nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="productoCompra">Producto</label>
+          <select
+            id="productoCompra"
+            [disabled]="modoEdicionCompra"
+            [ngModel]="formCompra.productoId"
+            (ngModelChange)="alElegirProductoCompra($event)">
+            <option [ngValue]="0">Selecciona un producto</option>
+            @for (producto of productos; track producto.id) {
+              <option [ngValue]="producto.id">{{ producto.nombre }} (stock: {{ producto.stock }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="fila-doble">
+          <div class="form-group">
+            <label for="cantidadCompra">Cantidad</label>
+            <input
+              id="cantidadCompra"
+              type="number"
+              min="1"
+              step="1"
+              [disabled]="modoEdicionCompra"
+              [(ngModel)]="formCompra.cantidad">
+          </div>
+
+          <div class="form-group">
+            <label for="costoCompra">Costo unitario (S/)</label>
+            <input
+              id="costoCompra"
+              type="number"
+              min="0"
+              step="0.01"
+              [disabled]="modoEdicionCompra"
+              [(ngModel)]="formCompra.costoUnitario"
+              placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="total-preview">
+          Total de la compra: <strong>S/ {{ totalPreview().toFixed(2) }}</strong>
+        </div>
+
+        @if (modoEdicionCompra) {
+          <p class="hint">
+            Producto, cantidad y costo no se pueden cambiar porque afectan el stock y los pagos.
+            Para corregirlos, elimina la compra (si no tiene pagos) y regístrala de nuevo.
+          </p>
+        }
+
+        <div class="fila-doble">
+          <div class="form-group">
+            <label for="comprobanteCompra">Comprobante (automático)</label>
+            <input
+              id="comprobanteCompra"
+              type="text"
+              maxlength="50"
+              autocomplete="off"
+              [(ngModel)]="formCompra.comprobante"
+              placeholder="Ej. F001-00123">
+          </div>
+
+          <div class="form-group">
+            <label for="fechaCompra">Fecha</label>
+            <input id="fechaCompra" type="date" [(ngModel)]="formCompra.fecha">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="observacionCompra">Observación (opcional)</label>
+          <input
+            id="observacionCompra"
+            type="text"
+            maxlength="255"
+            autocomplete="off"
+            [(ngModel)]="formCompra.observacion"
+            placeholder="Ej. Entrega parcial, crédito a 30 días">
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-cancelar" type="button" (click)="cerrarModalCompra()">Cancelar</button>
+          <button class="btn-guardar" type="button" [disabled]="guardando" (click)="guardarCompra()">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+  <!-- ============ MODAL PAGO ============ -->
+  @if (mostrarModalPago) {
+
+    <div class="modal-overlay" (click)="cerrarModalPago()">
+
+      <div class="modal-box" (click)="$event.stopPropagation()">
+
+        <h3>{{ modoEdicionPago ? 'Editar pago #' + formPago.id : 'Registrar pago' }}</h3>
+
+        <div class="form-group">
+          <label for="compraPago">Compra</label>
+          <select
+            id="compraPago"
+            [disabled]="modoEdicionPago"
+            [ngModel]="formPago.compraId"
+            (ngModelChange)="alElegirCompraPago($event)">
+            <option [ngValue]="0">Selecciona una compra</option>
+            @for (c of comprasParaPago(); track c.id) {
+              <option [ngValue]="c.id">
+                #{{ c.id }} · {{ c.proveedorNombre }} · {{ c.productoNombre }} (saldo S/ {{ c.saldo.toFixed(2) }})
+              </option>
+            }
+          </select>
+        </div>
+
+        @if (compraSeleccionada(); as c) {
+          <div class="resumen-compra">
+            <div><span>Total</span><strong>S/ {{ c.total.toFixed(2) }}</strong></div>
+            <div><span>Pagado</span><strong>S/ {{ c.pagado.toFixed(2) }}</strong></div>
+            <div><span>Disponible</span><strong class="texto-rojo">S/ {{ saldoDisponible().toFixed(2) }}</strong></div>
+          </div>
+        }
+
+        <div class="fila-doble">
+          <div class="form-group">
+            <label for="montoPago">Monto (S/)</label>
+            <input
+              id="montoPago"
+              type="number"
+              min="0"
+              step="0.01"
+              [(ngModel)]="formPago.monto"
+              placeholder="0.00">
+          </div>
+
+          <div class="form-group">
+            <label for="metodoPago">Método de pago</label>
+            <select id="metodoPago" [(ngModel)]="formPago.metodo">
+              @for (m of metodos; track m.valor) {
+                <option [value]="m.valor">{{ m.etiqueta }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="fila-doble">
+          <div class="form-group">
+            <label for="referenciaPago">N.º de operación (automático)</label>
+            <input
+              id="referenciaPago"
+              type="text"
+              maxlength="60"
+              autocomplete="off"
+              [(ngModel)]="formPago.referencia"
+              placeholder="Ej. 00456789">
+          </div>
+
+          <div class="form-group">
+            <label for="fechaPago">Fecha del pago</label>
+            <input id="fechaPago" type="date" [(ngModel)]="formPago.fecha">
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn-cancelar" type="button" (click)="cerrarModalPago()">Cancelar</button>
+          <button class="btn-guardar" type="button" [disabled]="guardando" (click)="guardarPago()">
+            {{ guardando ? 'Guardando...' : 'Guardar' }}
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

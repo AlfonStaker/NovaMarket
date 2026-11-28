@@ -1,0 +1,73 @@
+<app-modal-form
+  [titulo]="modoEdicion ? 'Editar proveedor' : 'Nuevo proveedor'"
+  [textoGuardar]="guardando ? 'Guardando...' : 'Guardar'"
+  [deshabilitado]="guardando"
+  (guardar)="onGuardar()"
+  (cancelar)="cancelado.emit()">
+
+  <form [formGroup]="form" (ngSubmit)="onGuardar()" novalidate>
+
+    <div class="form-group">
+      <label for="nombreProveedor">Nombre / Razón social</label>
+      <input
+        id="nombreProveedor"
+        type="text"
+        formControlName="nombre"
+        maxlength="100"
+        [class.input-invalido]="esInvalido('nombre')"
+        placeholder="Ej. Distribuidora San Martín SAC">
+      @if (esInvalido('nombre')) {
+        <small class="error-campo">{{ mensaje('nombre') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="contactoProveedor">Persona de contacto</label>
+      <input
+        id="contactoProveedor"
+        type="text"
+        formControlName="contacto"
+        maxlength="100"
+        [class.input-invalido]="esInvalido('contacto')"
+        placeholder="Ej. Ana Quispe">
+      @if (esInvalido('contacto')) {
+        <small class="error-campo">{{ mensaje('contacto') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="telefonoProveedor">Teléfono</label>
+      <input
+        id="telefonoProveedor"
+        type="text"
+        inputmode="tel"
+        formControlName="telefono"
+        maxlength="16"
+        [class.input-invalido]="esInvalido('telefono')"
+        placeholder="Ej. 987654321">
+      @if (esInvalido('telefono')) {
+        <small class="error-campo">{{ mensaje('telefono') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="emailProveedor">Email</label>
+      <input
+        id="emailProveedor"
+        type="email"
+        formControlName="email"
+        maxlength="100"
+        [class.input-invalido]="esInvalido('email')"
+        placeholder="Ej. contacto@proveedor.com">
+      @if (esInvalido('email')) {
+        <small class="error-campo">{{ mensaje('email') }}</small>
+      }
+    </div>
+
+    @if (errorServidor) {
+      <p class="error-servidor" role="alert">{{ errorServidor }}</p>
+    }
+
+  </form>
+
+</app-modal-form>

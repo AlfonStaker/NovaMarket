@@ -1,0 +1,99 @@
+<div class="dashboard-container">
+
+  <app-sidebar activa="productos" (cerrarSesion)="cerrarSesion()" />
+
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <div>
+        <h1>Productos</h1>
+        <p>Gestión de productos registrados</p>
+      </div>
+
+      <div class="user-info">
+        <span>{{ auth.etiquetaUsuario() }}</span>
+      </div>
+
+    </header>
+
+    @if (errorMensaje) {
+      <div class="alerta-error" role="alert">
+        <span>{{ errorMensaje }}</span>
+        <button type="button" aria-label="Cerrar mensaje" (click)="cerrarError()">×</button>
+      </div>
+    }
+
+    <section class="dashboard-section">
+
+      <div class="section-header">
+
+        <div>
+          <h2>Lista de productos</h2>
+          <p>Productos registrados en el sistema</p>
+        </div>
+
+        @if (auth.esAdmin()) {
+          <button class="add-button" type="button" (click)="abrirModalNuevo()">
+            + Agregar producto
+          </button>
+        }
+
+      </div>
+
+      <app-buscador
+        placeholder="Buscar producto por nombre..."
+        [valor]="filtro"
+        (buscar)="filtro = $event" />
+
+      <div class="activity-table">
+
+        <div class="table-header">
+          <span>ID</span>
+          <span>Producto</span>
+          <span>Precio</span>
+          <span>Stock</span>
+          @if (auth.esAdmin()) {
+            <span>Acciones</span>
+          }
+        </div>
+
+        @for (producto of productosFiltrados(); track producto.id) {
+
+          <div class="table-row">
+            <span>{{ producto.id }}</span>
+            <span>{{ producto.nombre }}</span>
+            <span>S/ {{ producto.precio.toFixed(2) }}</span>
+            <span [class.stock-bajo]="producto.stock < 10">{{ producto.stock }}</span>
+            @if (auth.esAdmin()) {
+              <span class="acciones">
+                <button class="btn-editar" type="button" (click)="abrirModalEditar(producto)">Editar</button>
+                <button class="btn-eliminar" type="button" (click)="eliminarProducto(producto)">Eliminar</button>
+              </span>
+            }
+          </div>
+
+        } @empty {
+
+          <div class="sin-resultados">No se encontraron productos</div>
+
+        }
+
+      </div>
+
+    </section>
+
+  </main>
+
+  @if (mostrarModal) {
+    <app-producto-form
+      [producto]="productoSeleccionado"
+      [modoEdicion]="modoEdicion"
+      [guardando]="guardando"
+      [errorServidor]="errorModal"
+      [nombresExistentes]="nombresProductos"
+      (guardado)="onProductoGuardado($event)"
+      (cancelado)="cerrarModal()" />
+  }
+
+</div>

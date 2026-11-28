@@ -1,0 +1,44 @@
+<app-modal-form
+  [titulo]="modoEdicion ? 'Editar categoría' : 'Nueva categoría'"
+  [textoGuardar]="guardando ? 'Guardando...' : 'Guardar'"
+  [deshabilitado]="guardando"
+  (guardar)="onGuardar()"
+  (cancelar)="cancelado.emit()">
+
+  <form [formGroup]="form" (ngSubmit)="onGuardar()" novalidate>
+
+    <div class="form-group">
+      <label for="nombreCategoria">Nombre</label>
+      <input
+        id="nombreCategoria"
+        type="text"
+        formControlName="nombre"
+        maxlength="60"
+        [class.input-invalido]="esInvalido('nombre')"
+        placeholder="Ej. Snacks">
+      @if (esInvalido('nombre')) {
+        <small class="error-campo">{{ mensaje('nombre') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="descripcionCategoria">Descripción</label>
+      <textarea
+        id="descripcionCategoria"
+        rows="3"
+        formControlName="descripcion"
+        maxlength="255"
+        [class.input-invalido]="esInvalido('descripcion')"
+        placeholder="Breve descripción de la categoría"></textarea>
+      @if (esInvalido('descripcion')) {
+        <small class="error-campo">{{ mensaje('descripcion') }}</small>
+      }
+    </div>
+
+    @if (errorServidor) {
+      <p class="error-servidor" role="alert">{{ errorServidor }}</p>
+    }
+
+  </form>
+
+</app-modal-form>

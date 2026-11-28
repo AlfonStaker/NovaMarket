@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.buscador {
+  width: 100%;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  margin-bottom: 14px;
+  box-sizing: border-box;
+}
+
+.buscador:focus {
+  outline: none;
+  border-color: #2563eb;
+}

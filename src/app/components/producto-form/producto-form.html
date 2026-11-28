@@ -1,0 +1,58 @@
+<app-modal-form
+  [titulo]="modoEdicion ? 'Editar producto' : 'Nuevo producto'"
+  [textoGuardar]="guardando ? 'Guardando...' : 'Guardar'"
+  [deshabilitado]="guardando"
+  (guardar)="onGuardar()"
+  (cancelar)="cancelado.emit()">
+
+  <form [formGroup]="form" (ngSubmit)="onGuardar()" novalidate>
+
+    <div class="form-group">
+      <label for="nombreProducto">Nombre</label>
+      <input
+        id="nombreProducto"
+        type="text"
+        formControlName="nombre"
+        maxlength="100"
+        [class.input-invalido]="esInvalido('nombre')"
+        placeholder="Ej. Galletas Soda Field">
+      @if (esInvalido('nombre')) {
+        <small class="error-campo">{{ mensaje('nombre') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="precioProducto">Precio (S/)</label>
+      <input
+        id="precioProducto"
+        type="number"
+        step="0.10"
+        min="0"
+        formControlName="precio"
+        [class.input-invalido]="esInvalido('precio')">
+      @if (esInvalido('precio')) {
+        <small class="error-campo">{{ mensaje('precio') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="stockProducto">Stock</label>
+      <input
+        id="stockProducto"
+        type="number"
+        step="1"
+        min="0"
+        formControlName="stock"
+        [class.input-invalido]="esInvalido('stock')">
+      @if (esInvalido('stock')) {
+        <small class="error-campo">{{ mensaje('stock') }}</small>
+      }
+    </div>
+
+    @if (errorServidor) {
+      <p class="error-servidor" role="alert">{{ errorServidor }}</p>
+    }
+
+  </form>
+
+</app-modal-form>

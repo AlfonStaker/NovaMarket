@@ -1,0 +1,83 @@
+<app-modal-form
+  [titulo]="modoEdicion ? 'Editar movimiento #' + idEdicion : 'Registrar movimiento'"
+  [textoGuardar]="guardando ? 'Guardando...' : 'Guardar'"
+  [deshabilitado]="guardando"
+  (guardar)="onGuardar()"
+  (cancelar)="cancelado.emit()">
+
+  <form [formGroup]="form" (ngSubmit)="onGuardar()" novalidate>
+
+    <div class="form-group">
+      <label for="productoMovimiento">Producto</label>
+      <select
+        id="productoMovimiento"
+        formControlName="productoId"
+        [class.input-invalido]="esInvalido('productoId')">
+        <option [ngValue]="0">Selecciona un producto</option>
+        @for (producto of productos; track producto.id) {
+          <option [ngValue]="producto.id">{{ producto.nombre }} (stock: {{ producto.stock }})</option>
+        }
+      </select>
+      @if (esInvalido('productoId')) {
+        <small class="error-campo">{{ mensaje('productoId') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="tipoMovimiento">Tipo</label>
+      <select
+        id="tipoMovimiento"
+        formControlName="tipo"
+        [class.input-invalido]="esInvalido('tipo')">
+        <option value="ENTRADA">Entrada</option>
+        <option value="SALIDA">Salida</option>
+      </select>
+      @if (esInvalido('tipo')) {
+        <small class="error-campo">{{ mensaje('tipo') }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="cantidadMovimiento">Cantidad</label>
+      <input
+        id="cantidadMovimiento"
+        type="number"
+        min="1"
+        step="1"
+        formControlName="cantidad"
+        [class.input-invalido]="esInvalido('cantidad') || errorStock">
+      @if (esInvalido('cantidad')) {
+        <small class="error-campo">{{ mensaje('cantidad') }}</small>
+      } @else if (errorStock) {
+        <small class="error-campo">{{ errorStock }}</small>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="motivoMovimiento">Motivo</label>
+      <input
+        id="motivoMovimiento"
+        type="text"
+        formControlName="motivo"
+        maxlength="255"
+        [class.input-invalido]="esInvalido('motivo')"
+        placeholder="Ej. Compra a proveedor">
+      @if (esInvalido('motivo')) {
+        <small class="error-campo">{{ mensaje('motivo') }}</small>
+      }
+    </div>
+
+    @if (modoEdicion) {
+      <p class="hint">
+        Al guardar se revierte el efecto anterior del movimiento sobre el stock
+        y se aplica el nuevo. No se permite si el stock quedaría negativo.
+      </p>
+    }
+
+    @if (errorServidor) {
+      <p class="error-servidor" role="alert">{{ errorServidor }}</p>
+    }
+
+  </form>
+
+</app-modal-form>

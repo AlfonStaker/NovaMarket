@@ -1,0 +1,6 @@
+@if (mensaje) {
+  <div class="alerta-error" role="alert">
+    <span>{{ mensaje }}</span>
+    <button type="button" aria-label="Cerrar mensaje" (click)="cerrar.emit()">×</button>
+  </div>
+}
