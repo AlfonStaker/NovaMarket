@@ -15,7 +15,7 @@ export interface Dashboard {
 })
 export class DashboardService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/dashboard`;
 
   constructor(private http: HttpClient) {}
 
