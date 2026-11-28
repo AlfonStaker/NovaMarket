@@ -35,7 +35,7 @@ export interface RegistroRespuesta {
 })
 export class AuthService {
 
-  private apiUrl = `${API_BASE}/auth`;
+  private apiUrl = `${API_BASE}/categorias`;
   private readonly CLAVE = 'novamarket_sesion';
 
   private sesionActual: Sesion | null = this.leerSesion();
