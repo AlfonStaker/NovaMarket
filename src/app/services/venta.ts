@@ -25,7 +25,7 @@ export interface SolicitudVenta {
 })
 export class VentaService {
 
-  private apiUrl = `${API_BASE}/categorias`;
+  private apiUrl = `${API_BASE}/ventas`;
 
   constructor(private http: HttpClient) {}
 
